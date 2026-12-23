@@ -111,14 +111,14 @@ export async function POST(request: NextRequest) {
         // Development: Use local sharp generation + save to tickets folder + upload to Cloudinary
         // Dynamic import to avoid sharp issues on Vercel
         const { generateTicketImage } = await import('@/lib/ticket-images')
-        const frontBuffer = await generateTicketImage(String(savedTicket._id), 'front', savedTicket.isVIP, true)
-        const backBuffer = await generateTicketImage(String(savedTicket._id), 'back', savedTicket.isVIP, true)
+        const frontBuffer = await generateTicketImage(String(savedTicket._id), 'front', savedTicket.isVIP, true, request.nextUrl.origin)
+        const backBuffer = await generateTicketImage(String(savedTicket._id), 'back', savedTicket.isVIP, true, request.nextUrl.origin)
         frontUrl = await uploadImageBufferToCloudinary(frontBuffer, String(savedTicket._id), 'front', savedTicket.isVIP)
         backUrl = await uploadImageBufferToCloudinary(backBuffer, String(savedTicket._id), 'back', savedTicket.isVIP)
       } else {
         // Production: Use Cloudinary transformations only (no sharp)
-        frontUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'front', savedTicket.isVIP)
-        backUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'back', savedTicket.isVIP)
+        frontUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'front', savedTicket.isVIP, request.nextUrl.origin)
+        backUrl = await generateCloudinaryTicketUrl(String(savedTicket._id), 'back', savedTicket.isVIP, request.nextUrl.origin)
       }
       
       // Update ticket with URLs

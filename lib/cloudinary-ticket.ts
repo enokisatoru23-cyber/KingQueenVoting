@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { ticketLoginUrl } from './ticket-login'
 import cloudinary from './cloudinary'
 import { Readable } from 'stream'
 
@@ -27,10 +28,11 @@ export async function uploadImageBufferToCloudinary(
 export async function generateCloudinaryTicketUrl(
   ticketId: string,
   type: 'front' | 'back',
-  isVIP: boolean = false
+  isVIP: boolean = false,
+  origin?: string
 ): Promise<string> {
   // Generate QR code as data URL
-  const qrDataUrl = await QRCode.toDataURL(ticketId, { width: 300, margin: 1 })
+  const qrDataUrl = await QRCode.toDataURL(ticketLoginUrl(ticketId, origin), { width: 300, margin: 4 })
   
   // Upload QR code to Cloudinary in fresher-welcome-ticket-qr folder
   const qrUpload = await cloudinary.uploader.upload(qrDataUrl, {

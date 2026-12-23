@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { readTicketId } from '@/lib/ticket-login'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { QrCode, Camera } from 'lucide-react'
 import { Scanner } from '@yudiel/react-qr-scanner'
@@ -12,33 +13,28 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const handleScan = async (ticketId: string) => {
+  const pending = useRef(false)
+  const handleScan = useCallback(async (ticketId: string) => {
+    if (pending.current) return
+    pending.current = true
     setLoading(true)
     setError('')
-    console.log('Login handleScan called with ticketId:', ticketId, typeof ticketId)
     try {
-      // Clean the ticketId: remove #, spaces, etc., extract only alphanumeric characters
-      const cleanTicketId = ticketId.replace(/[^a-zA-Z0-9]/g, '').trim()
-      console.log('Login handleScan cleaned ticketId:', cleanTicketId)
-      
-      if (!cleanTicketId || cleanTicketId === 'undefined' || cleanTicketId.length === 0) {
+      const cleanTicketId = readTicketId(ticketId)
+      if (!cleanTicketId) {
         setError('Invalid ticket ID')
-        setLoading(false)
         return
       }
 
       const res = await fetch(`/api/tickets?id=${cleanTicketId}`)
       if (!res.ok) {
         setError('Invalid ticket')
-        setLoading(false)
         return
       }
-      let ticket = await res.json()
-      console.log('Login handleScan ticket from API:', ticket)
+      const ticket = await res.json()
       
       if (!ticket || !ticket._id || Array.isArray(ticket)) {
         setError('Invalid ticket data')
-        setLoading(false)
         return
       }
       
@@ -49,22 +45,31 @@ export default function LoginPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ disabled: false }),
         })
-        if (updateRes.ok) {
-          ticket = await updateRes.json()
+        if (!updateRes.ok) {
+          setError('Could not activate ticket. Please try again.')
+          return
         }
       }
       
       // Always store full _id
       localStorage.setItem('ticketId', ticket._id)
-      router.push('/')
+      router.replace('/')
     } catch (e) {
       console.error('Login handleScan error:', e)
       setError('Something went wrong')
     } finally {
+      pending.current = false
       setLoading(false)
       setScanning(false)
     }
-  }
+  }, [router])
+
+  useEffect(() => {
+    if (!window.location.hash.startsWith('#ticketId=')) return
+    const link = window.location.href
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+    void handleScan(link)
+  }, [handleScan])
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault()

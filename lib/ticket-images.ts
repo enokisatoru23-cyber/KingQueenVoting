@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { ticketLoginUrl } from './ticket-login'
 import sharp from 'sharp'
 import path from 'path'
 import fs from 'fs/promises'
@@ -7,12 +8,13 @@ export async function generateTicketImage(
   ticketId: string, 
   type: 'front' | 'back', 
   isVIP: boolean = false,
-  saveToFile = false
+  saveToFile = false,
+  origin?: string
 ) {
   const frontPath = path.join(process.cwd(), 'assets', isVIP ? 'Vip_front.png' : 'front.png')
   const backPath = path.join(process.cwd(), 'assets', isVIP ? 'Vip_back.png' : 'back.png')
   
-  const qrDataUrl = await QRCode.toDataURL(ticketId, { width: 300, margin: 1 })
+  const qrDataUrl = await QRCode.toDataURL(ticketLoginUrl(ticketId, origin), { width: 300, margin: 4 })
   const qrBuffer = Buffer.from(qrDataUrl.split(',')[1], 'base64')
   
   // Resize QR code: VIP has 224x221, regular has 223x227
