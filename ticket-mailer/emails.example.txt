@@ -1,0 +1,4 @@
+# Add student emails here, one per line
+student1@example.com
+student2@example.com
+student3@example.com
