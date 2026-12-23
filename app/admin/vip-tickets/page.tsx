@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Download, CheckCircle, XCircle, Edit, Trash2, Eye } from 'lucide-react'
-import QRCodeLib from 'qrcode'
-import jsPDF from 'jspdf'
+import TicketPdfButton from '@/components/TicketPdfButton'
 import TicketDesign from '@/components/TicketDesign'
 
 interface TicketType {
@@ -16,7 +15,6 @@ interface TicketType {
   disabled: boolean
   isVIP: boolean
   createdAt: string
-  qrDataUrl?: string
 }
 
 export default function AdminVIPTicketsPage() {
@@ -57,16 +55,10 @@ export default function AdminVIPTicketsPage() {
       const allTickets = Array.isArray(data) ? data : []
       const vipTickets = allTickets.filter((t: any) => t.isVIP)
 
-      const ticketsWithQRs = await Promise.all(
-        vipTickets.map(async (ticket: any) => ({
-          ...ticket,
-          food_credit: Number(ticket.food_credit ?? 10000),
-          qrDataUrl: await QRCodeLib.toDataURL(ticket._id, { width: 200 }),
-        }))
-      )
-      console.log('VIP tickets with QRs:', ticketsWithQRs)
-
-      setTickets(ticketsWithQRs)
+      setTickets(vipTickets.map((ticket: TicketType) => ({
+        ...ticket,
+        food_credit: Number(ticket.food_credit ?? 10000),
+      })))
     } catch (e) {
       console.error(e)
     } finally {
@@ -138,46 +130,6 @@ export default function AdminVIPTicketsPage() {
     }
   }
 
-  const downloadPDF = async () => {
-    const doc = new jsPDF()
-    const pageWidth = doc.internal.pageSize.getWidth()
-    const pageHeight = doc.internal.pageSize.getHeight()
-    const qrSize = 40
-    const margin = 15
-    const cols = 4
-    const rows = 5
-    const cellWidth = (pageWidth - margin * 2) / cols
-    const cellHeight = (pageHeight - margin * 2) / rows
-
-    let currentTicket = 0
-    const ticketsPerPage = cols * rows
-
-    for (let page = 0; page < Math.ceil(tickets.length / ticketsPerPage); page++) {
-      if (page > 0) doc.addPage()
-
-      for (let row = 0; row < rows && currentTicket < tickets.length; row++) {
-        for (let col = 0; col < cols && currentTicket < tickets.length; col++) {
-          const ticket = tickets[currentTicket]
-          const x = margin + col * cellWidth
-          const y = margin + row * cellHeight
-
-          if (ticket.qrDataUrl) {
-            doc.addImage(ticket.qrDataUrl, 'PNG', x + (cellWidth - qrSize) / 2, y + 5, qrSize, qrSize)
-          }
-
-          const ticketIdDisplay = ticket._id ? ticket._id.slice(-8) : 'N/A'
-          doc.setFontSize(8)
-          doc.text(`VIP Ticket #${ticketIdDisplay}`, x + cellWidth / 2, y + qrSize + 12, { align: 'center' })
-          doc.text(`${Number(ticket.food_credit).toLocaleString()} MMK`, x + cellWidth / 2, y + qrSize + 17, { align: 'center' })
-
-          currentTicket++
-        }
-      }
-    }
-
-    doc.save('vip-tickets.pdf')
-  }
-
   const updateTicket = async () => {
     setSaving(true)
     try {
@@ -216,13 +168,7 @@ export default function AdminVIPTicketsPage() {
           <h1 className="text-3xl font-bold text-white mb-2">VIP Ticket Management 👑</h1>
           <p className="text-slate-400">Generate and manage VIP tickets for teachers</p>
         </div>
-        <button
-          onClick={downloadPDF}
-          className="flex items-center gap-2 bg-gold hover:bg-yellow-300 text-royal-blue px-6 py-3 rounded-xl font-bold transition-colors"
-        >
-          <Download size={20} />
-          Download All PDF
-        </button>
+        <TicketPdfButton tickets={tickets} vip />
       </div>
 
       <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">

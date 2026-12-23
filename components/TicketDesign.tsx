@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
+import { ticketLoginUrl } from '@/lib/ticket-login'
 
 interface TicketDesignProps {
   ticket: any
@@ -15,7 +16,7 @@ export default function TicketDesign({ ticket }: TicketDesignProps) {
 
   useEffect(() => {
     if (ticket?._id) {
-      QRCode.toDataURL(ticket._id, { width: 180, margin: 1 }).then(setQrDataUrl)
+      QRCode.toDataURL(ticketLoginUrl(ticket._id), { width: 240, margin: 4 }).then(setQrDataUrl)
     }
   }, [ticket?._id])
 
