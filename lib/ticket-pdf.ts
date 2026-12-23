@@ -44,12 +44,10 @@ export async function createTicketPdf(tickets: readonly { _id: string }[], vip: 
         const col = index % 3
         const x = left + (isBack ? 2 - col : col) * width
         const y = top + Math.floor(index / 3) * height
-        const id = '#' + ticket._id.slice(-8).toUpperCase()
         if (isBack) {
           doc.addImage(reverse, 'PNG', x, y, width, height, 'back')
-          doc.setTextColor(255, 255, 255)
-          doc.text(id, x + width / 2, y + 73, { align: 'center' })
         } else {
+          const id = '#' + ticket._id.slice(-8).toUpperCase()
           doc.addImage(face, 'PNG', x, y, width, height, 'front')
           const qr = await QRCode.toDataURL(ticketLoginUrl(ticket._id), { width: 360, margin: 4 })
           const size = vip ? 18 : 19
