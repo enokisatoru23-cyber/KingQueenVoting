@@ -78,13 +78,7 @@ export default function Home() {
           </p>
         </div>
         
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="bg-slate-800 rounded-xl p-4">
-            <p className="text-slate-400 text-sm">Food Credit</p>
-            <p className="text-3xl font-bold text-gold">
-              {Number(ticket?.food_credit || 0).toLocaleString()} MMK
-            </p>
-          </div>
+        <div className="mb-6">
           <div className="bg-slate-800 rounded-xl p-4">
             <p className="text-slate-400 text-sm">Votes Cast</p>
             <p className="text-3xl font-bold text-white">
@@ -112,12 +106,6 @@ export default function Home() {
             }`}
           >
             Vote Now!
-          </button>
-          <button
-            onClick={() => router.push('/wallet')}
-            className="w-full bg-slate-700 text-white font-bold py-4 rounded-xl hover:bg-slate-600 transition-colors"
-          >
-            View Wallet
           </button>
         </div>
         

@@ -19,7 +19,6 @@ const menuItems = [
     { id: 'tickets', label: 'Ticket Management', icon: Ticket, href: '/admin/tickets' },
     { id: 'vip-tickets', label: 'VIP Ticket Management', icon: Crown, href: '/admin/vip-tickets' },
     { id: 'admins', label: 'Admin Management', icon: Users, href: '/admin/admins' },
-    { id: 'vendors', label: 'Vendor Management', icon: Users, href: '/admin/vendors' },
     { id: 'candidates', label: 'Candidates', icon: Crown, href: '/admin/candidates' },
     { id: 'analytics', label: 'Analytics', icon: BarChart3, href: '/admin/analytics' },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, href: '/admin/settings' },

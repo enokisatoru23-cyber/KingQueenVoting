@@ -74,7 +74,7 @@ export default function VendorLoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vendor@restaurant.com"
+                placeholder="you@example.com"
                 className="w-full bg-slate-700 border border-slate-600 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
                 required
               />
@@ -106,13 +106,6 @@ export default function VendorLoginPage() {
             {loading ? 'Signing in...' : 'Sign In as Vendor'}
           </button>
         </form>
-
-        <div className="mt-8 p-4 bg-slate-700 rounded-xl">
-          <p className="text-slate-300 text-sm mb-2 font-medium">Demo Credentials:</p>
-          <div className="text-slate-400 text-xs">
-            <p>Vendor: <span className="text-slate-200">vendor@restaurant.com / admin123</span></p>
-          </div>
-        </div>
       </div>
     </div>
   );
