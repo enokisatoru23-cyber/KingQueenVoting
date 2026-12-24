@@ -1,5 +1,7 @@
 'use client'
 
+import { categories, votesCast } from '@/lib/voting'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -70,7 +72,7 @@ export default function AdminDashboardPage() {
       
       const totalTickets = tickets.length
       const activeTickets = tickets.filter((t: any) => !t.disabled).length
-      const votedTickets = tickets.filter((t: any) => t.voted_king && t.voted_queen).length
+      const votedTickets = tickets.filter((t: any) => votesCast(t) === categories.length).length
       const totalCandidates = candidates.length
       const totalVotes = candidates.reduce((sum: number, c: any) => sum + c.votes, 0)
 
@@ -92,7 +94,7 @@ export default function AdminDashboardPage() {
   const statCards = [
     { label: 'Total Tickets', value: stats.totalTickets, icon: Ticket, color: 'from-blue-500 to-blue-700' },
     { label: 'Active Tickets', value: stats.activeTickets, icon: Users, color: 'from-green-500 to-green-700' },
-    { label: 'Voted Tickets', value: stats.votedTickets, icon: CheckCircle, color: 'from-purple-500 to-purple-700' },
+    { label: 'Completed Ballots', value: stats.votedTickets, icon: CheckCircle, color: 'from-purple-500 to-purple-700' },
     { label: 'Candidates', value: stats.totalCandidates, icon: Crown, color: 'from-yellow-500 to-yellow-700' },
     { label: 'Total Votes', value: stats.totalVotes, icon: TrendingUp, color: 'from-pink-500 to-pink-700' },
   ];
@@ -157,7 +159,7 @@ export default function AdminDashboardPage() {
                 >
                   <Crown className="text-gold mb-2" size={24} />
                   <span className="text-white font-medium block">Manage Candidates</span>
-                  <span className="text-slate-400 text-xs">Edit King & Queen contestants</span>
+                  <span className="text-slate-400 text-xs">Manage nominees in all five categories</span>
                 </button>
               </div>
             </div>

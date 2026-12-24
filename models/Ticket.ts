@@ -1,9 +1,8 @@
+import type { VoteFlags } from '../lib/voting'
 import mongoose, { Schema, Document } from 'mongoose'
 
-export interface ITicket extends Document {
+export interface ITicket extends Document, VoteFlags {
   food_credit: number
-  voted_king: boolean
-  voted_queen: boolean
   is_scanned: boolean
   disabled: boolean
   isVIP: boolean
@@ -19,6 +18,9 @@ const TicketSchema: Schema = new Schema(
     food_credit: { type: Number, default: 5000 },
     voted_king: { type: Boolean, default: false },
     voted_queen: { type: Boolean, default: false },
+    voted_best_couple: { type: Boolean, default: false },
+    voted_popular_male: { type: Boolean, default: false },
+    voted_popular_female: { type: Boolean, default: false },
     is_scanned: { type: Boolean, default: false },
     disabled: { type: Boolean, default: true }, // New tickets are inactive by default
     isVIP: { type: Boolean, default: false }, // VIP ticket for teachers

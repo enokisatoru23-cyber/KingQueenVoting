@@ -1,12 +1,14 @@
 'use client'
 
+import { categories, labels, type Category } from '@/lib/voting'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Crown, Plus, Edit, Trash2, Upload } from 'lucide-react'
 
 interface Candidate {
   _id: string
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -98,17 +100,14 @@ export default function AdminCandidatesPage() {
         formDataToSend.append('photo', selectedFile)
       }
 
-      if (editingCandidate) {
-        formDataToSend.append('id', editingCandidate._id)
-        await fetch('/api/candidates', {
-          method: 'PUT',
-          body: formDataToSend,
-        })
-      } else {
-        await fetch('/api/candidates', {
-          method: 'POST',
-          body: formDataToSend,
-        })
+      if (editingCandidate) formDataToSend.append('id', editingCandidate._id)
+      const response = await fetch('/api/candidates', {
+        method: editingCandidate ? 'PUT' : 'POST',
+        body: formDataToSend,
+      })
+      if (!response.ok) {
+        alert((await response.json()).error || 'Could not save candidate')
+        return
       }
 
       fetchCandidates()
@@ -131,15 +130,12 @@ export default function AdminCandidatesPage() {
     )
   }
 
-  const kings = candidates.filter((c) => c.category === 'king')
-  const queens = candidates.filter((c) => c.category === 'queen')
-
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2">Candidates Management</h1>
-          <p className="text-slate-400">Manage King and Queen contestants</p>
+          <p className="text-slate-400">Add a separate entry for each award. For Best Couple, enter both names and a shared photo.</p>
         </div>
         <button
           onClick={() => {
@@ -154,37 +150,24 @@ export default function AdminCandidatesPage() {
         </button>
       </div>
 
-      <div>
-        <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-          <Crown size={20} className="text-gold" />
-          King Candidates
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {kings.map((candidate) => (
-            <CandidateCard
-              key={candidate._id}
-              candidate={candidate}
-              onEdit={() => handleEdit(candidate)}
-              onDelete={() => handleDelete(candidate._id)}
-            />
-          ))}
-        </div>
-
-        <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-          <Crown size={20} className="text-yellow-400" />
-          Queen Candidates
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {queens.map((candidate) => (
-            <CandidateCard
-              key={candidate._id}
-              candidate={candidate}
-              onEdit={() => handleEdit(candidate)}
-              onDelete={() => handleDelete(candidate._id)}
-            />
-          ))}
-        </div>
-      </div>
+      {categories.map(category => (
+        <section key={category}>
+          <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+            <Crown size={20} className="text-gold" />
+            {labels[category]}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {candidates.filter(c => c.category === category).map(candidate => (
+              <CandidateCard
+                key={candidate._id}
+                candidate={candidate}
+                onEdit={() => handleEdit(candidate)}
+                onDelete={() => handleDelete(candidate._id)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
 
       {showModal && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
@@ -206,12 +189,12 @@ export default function AdminCandidatesPage() {
                 <div>
                   <label className="block text-slate-300 text-sm font-medium mb-2">Category</label>
                   <select
+                    disabled={Boolean(editingCandidate?.votes)}
                     value={formData.category}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value as 'king' | 'queen' }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value as Category }))}
                     className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold"
                   >
-                    <option value="king">King</option>
-                    <option value="queen">Queen</option>
+                    {categories.map(c => <option key={c} value={c}>{labels[c]}</option>)}
                   </select>
                 </div>
                 <div>
@@ -227,7 +210,7 @@ export default function AdminCandidatesPage() {
               </div>
 
               <div>
-                <label className="block text-slate-300 text-sm font-medium mb-2">Name</label>
+                <label className="block text-slate-300 text-sm font-medium mb-2">{formData.category === 'best_couple' ? 'Both names' : 'Name'}</label>
                 <input
                   type="text"
                   value={formData.name}

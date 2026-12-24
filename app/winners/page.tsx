@@ -1,5 +1,7 @@
 'use client'
 
+import { awardKeys, awards, resultsFor, type Category, type Award } from '@/lib/voting'
+
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from 'canvas-confetti'
@@ -7,7 +9,7 @@ import { Crown, Play, User, Calendar, Heart, Star } from 'lucide-react'
 
 interface Candidate {
   _id: string
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -22,10 +24,9 @@ type Phase = 'landing' | 'countdown' | 'reveal'
 
 export default function WinnersPage() {
   const [phase, setPhase] = useState<Phase>('landing')
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  const [activeCategory, setActiveCategory] = useState<Award | null>(null)
   const [countdown, setCountdown] = useState(5)
   const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [winners, setWinners] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -36,19 +37,7 @@ export default function WinnersPage() {
     try {
       const res = await fetch('/api/candidates?sortBy=votes')
       const data = await res.json()
-      setCandidates(data)
-
-      const kings = data.filter((c: Candidate) => c.category === 'king').sort((a: Candidate, b: Candidate) => b.votes - a.votes)
-      const queens = data.filter((c: Candidate) => c.category === 'queen').sort((a: Candidate, b: Candidate) => b.votes - a.votes)
-
-      setWinners({
-        prince: kings[1] || null,
-        princess: queens[1] || null,
-        king: kings[0] || null,
-        queen: queens[0] || null,
-        kingRunnerUp: kings[1] || null,
-        queenRunnerUp: queens[1] || null,
-      })
+      setCandidates(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to load candidates', err)
     } finally {
@@ -86,9 +75,9 @@ export default function WinnersPage() {
     }, isMain ? 200 : 250)
   }
 
-  const startAnnouncement = (category: string) => {
+  const startAnnouncement = (category: Award) => {
     setActiveCategory(category)
-    // 10 seconds for King and Queen, 5 seconds for Prince and Princess
+    // 10 seconds for King and Queen, 5 seconds for the other awards
     setCountdown(category === 'king' || category === 'queen' ? 10 : 5)
     setPhase('countdown')
   }
@@ -135,9 +124,11 @@ export default function WinnersPage() {
       case 'princess': return 'from-pink-600 to-pink-800'
       case 'king': return 'from-yellow-600 to-gold'
       case 'queen': return 'from-gold to-yellow-600'
-      default: return 'from-slate-600 to-slate-700'
+      default: return 'from-violet-500 to-pink-500'
     }
   }
+
+  const winner = activeCategory ? resultsFor(candidates, activeCategory)[0] : null
 
   if (loading) {
     return (
@@ -198,102 +189,28 @@ export default function WinnersPage() {
                 </p>
               </motion.div>
 
-              <div className="grid grid-cols-2 gap-4 md:gap-8 max-w-4xl w-full">
-                {/* Prince Button */}
-                {winners?.prince && (
-                  <motion.button
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    whileHover={{ scale: 1.05, y: -5 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => startAnnouncement('prince')}
-                    className="flex flex-col items-center gap-4 p-8 bg-slate-900/80 backdrop-blur-sm border-4 border-purple-500/50 rounded-3xl hover:border-purple-400 hover:shadow-2xl hover:shadow-purple-500/25 transition-all"
-                  >
-                    <Crown size={48} className="text-purple-400" />
-                    <span className="text-2xl md:text-3xl font-black text-purple-400 uppercase tracking-wider">
-                      PRINCE
-                    </span>
-                    <div className="text-slate-400">
-                      <Play size={20} className="inline mr-2" />
-                      Click to Reveal
-                    </div>
-                  </motion.button>
-                )}
-
-                {/* Princess Button */}
-                {winners?.princess && (
-                  <motion.button
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    whileHover={{ scale: 1.05, y: -5 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => startAnnouncement('princess')}
-                    className="flex flex-col items-center gap-4 p-8 bg-slate-900/80 backdrop-blur-sm border-4 border-pink-500/50 rounded-3xl hover:border-pink-400 hover:shadow-2xl hover:shadow-pink-500/25 transition-all"
-                  >
-                    <Crown size={48} className="text-pink-400" />
-                    <span className="text-2xl md:text-3xl font-black text-pink-400 uppercase tracking-wider">
-                      PRINCESS
-                    </span>
-                    <div className="text-slate-400">
-                      <Play size={20} className="inline mr-2" />
-                      Click to Reveal
-                    </div>
-                  </motion.button>
-                )}
-
-                {/* King Button */}
-                {winners?.king && (
-                  <motion.button
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    whileHover={{ scale: 1.1, y: -10 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => startAnnouncement('king')}
-                    className="flex flex-col items-center gap-4 p-10 bg-slate-900/80 backdrop-blur-sm border-4 border-yellow-500/50 rounded-3xl hover:border-yellow-400 hover:shadow-2xl hover:shadow-yellow-500/40 transition-all col-span-2 md:col-span-1"
-                  >
-                    <div className="flex gap-2">
-                      <Crown size={48} className="text-yellow-400" />
-                      <Crown size={48} className="text-gold" />
-                      <Crown size={48} className="text-yellow-400" />
-                    </div>
-                    <span className="text-3xl md:text-4xl font-black text-yellow-400 uppercase tracking-wider">
-                      KING
-                    </span>
-                    <div className="text-slate-400 text-lg">
-                      <Play size={24} className="inline mr-2" />
-                      GRAND REVEAL
-                    </div>
-                  </motion.button>
-                )}
-
-                {/* Queen Button */}
-                {winners?.queen && (
-                  <motion.button
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    whileHover={{ scale: 1.1, y: -10 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => startAnnouncement('queen')}
-                    className="flex flex-col items-center gap-4 p-10 bg-slate-900/80 backdrop-blur-sm border-4 border-gold/50 rounded-3xl hover:border-gold hover:shadow-2xl hover:shadow-gold/40 transition-all col-span-2 md:col-span-1"
-                  >
-                    <div className="flex gap-2">
-                      <Crown size={48} className="text-gold" />
-                      <Crown size={48} className="text-yellow-400" />
-                      <Crown size={48} className="text-gold" />
-                    </div>
-                    <span className="text-3xl md:text-4xl font-black text-gold uppercase tracking-wider">
-                      QUEEN
-                    </span>
-                    <div className="text-slate-400 text-lg">
-                      <Play size={24} className="inline mr-2" />
-                      GRAND REVEAL
-                    </div>
-                  </motion.button>
-                )}
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl w-full">
+                {awardKeys.map(award => {
+                  const leaders = resultsFor(candidates, award)
+                  return (
+                    <motion.button
+                      key={award}
+                      disabled={leaders.length !== 1}
+                      whileHover={leaders.length === 1 ? { scale: 1.04 } : {}}
+                      onClick={() => startAnnouncement(award)}
+                      className={`bg-slate-900/80 border-2 rounded-2xl p-6 disabled:opacity-60 ${getCategoryBorder(award)}`}
+                    >
+                      <Crown size={32} className={`mx-auto mb-3 ${getCategoryColor(award)}`} />
+                      <span className={`text-xl font-black uppercase ${getCategoryColor(award)}`}>
+                        {awards[award]}
+                      </span>
+                      <div className="mt-3 text-slate-300">
+                        {leaders.length === 1 ? <><Play size={18} className="inline mr-2" />Reveal</> :
+                          leaders.length ? 'Tied' : 'No result yet'}
+                      </div>
+                    </motion.button>
+                  )
+                })}
               </div>
             </motion.div>
           )}
@@ -315,7 +232,7 @@ export default function WinnersPage() {
                 className="text-center"
               >
                 <h2 className={`text-3xl md:text-5xl font-bold mb-8 ${getCategoryColor(activeCategory)}`}>
-                  Revealing {activeCategory.toUpperCase()} in...
+                  Revealing {awards[activeCategory].toUpperCase()} in...
                 </h2>
                 <div className={`text-9xl md:text-[200px] font-black text-transparent bg-clip-text bg-gradient-to-r ${getCategoryGradient(activeCategory)}`} style={{ fontFamily: 'serif' }}>
                   {countdown}
@@ -325,9 +242,9 @@ export default function WinnersPage() {
           )}
 
           {/* Phase 3: Reveal */}
-          {phase === 'reveal' && activeCategory && winners?.[activeCategory] && (
+          {phase === 'reveal' && activeCategory && winner && (
             <WinnerProfile
-              winner={winners[activeCategory]}
+              winner={winner}
               category={activeCategory}
               isMain={activeCategory === 'king' || activeCategory === 'queen'}
               onReset={reset}
@@ -352,7 +269,7 @@ function WinnerProfile({
   getCategoryGradient,
 }: {
   winner: any
-  category: string
+  category: Award
   isMain: boolean
   onReset: () => void
   getCategoryColor: (c: string) => string
@@ -378,7 +295,7 @@ function WinnerProfile({
           <div className="flex items-center justify-center gap-4 mb-4">
             <Crown size={48} className={getCategoryColor(category)} />
             <h2 className={`text-4xl md:text-6xl font-black uppercase tracking-widest ${getCategoryColor(category)}`} style={{ fontFamily: 'serif' }}>
-              YOUR {category.toUpperCase()} 2027!
+              YOUR {awards[category].toUpperCase()} 2027!
             </h2>
             <Crown size={48} className={getCategoryColor(category)} />
           </div>

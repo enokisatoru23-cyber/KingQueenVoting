@@ -1,12 +1,14 @@
 'use client'
 
+import { categories, labels, type Category } from '@/lib/voting'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BarChart3, Eye, EyeOff } from 'lucide-react'
 
 interface Candidate {
   _id: string
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -86,10 +88,6 @@ export default function AdminAnalyticsPage() {
     )
   }
 
-  const kings = candidates.filter((c) => c.category === 'king')
-  const queens = candidates.filter((c) => c.category === 'queen')
-  const maxKingVotes = Math.max(...kings.map((c) => c.votes), 1)
-  const maxQueenVotes = Math.max(...queens.map((c) => c.votes), 1)
   const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0)
 
   return (
@@ -114,78 +112,32 @@ export default function AdminAnalyticsPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-xl">
-              <BarChart3 size={28} className="text-white" />
-            </div>
-            <div>
-              <p className="text-slate-400 text-sm">Total Votes</p>
-              <p className="text-3xl font-bold text-white">{totalVotes}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl">
-              <BarChart3 size={28} className="text-white" />
-            </div>
-            <div>
-              <p className="text-slate-400 text-sm">King Candidates</p>
-              <p className="text-3xl font-bold text-white">{kings.length}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-br from-pink-500 to-pink-700 rounded-xl">
-              <BarChart3 size={28} className="text-white" />
-            </div>
-            <div>
-              <p className="text-slate-400 text-sm">Queen Candidates</p>
-              <p className="text-3xl font-bold text-white">{queens.length}</p>
-            </div>
-          </div>
-        </div>
+      <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
+        <p className="text-slate-400 text-sm">Total Votes</p>
+        <p className="text-3xl font-bold text-white">{totalVotes}</p>
       </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <BarChart3 size={20} className="text-yellow-400" />
-            King Candidates - Live Votes
-          </h2>
-          <div className="space-y-4">
-            {kings.map((candidate) => (
-              <CandidateProgressBar
-                key={candidate._id}
-                candidate={candidate}
-                maxVotes={maxKingVotes}
-                color="from-blue-500 to-blue-700"
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <BarChart3 size={20} className="text-pink-400" />
-            Queen Candidates - Live Votes
-          </h2>
-          <div className="space-y-4">
-            {queens.map((candidate) => (
-              <CandidateProgressBar
-                key={candidate._id}
-                candidate={candidate}
-                maxVotes={maxQueenVotes}
-                color="from-pink-500 to-pink-700"
-              />
-            ))}
-          </div>
-        </div>
+        {categories.map(category => {
+          const entries = candidates.filter(c => c.category === category)
+          const total = entries.reduce((sum, c) => sum + c.votes, 0)
+          return (
+            <section key={category} className="bg-slate-800 rounded-2xl p-6 border border-slate-700">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <BarChart3 size={20} className="text-gold" />
+                {labels[category]}
+              </h2>
+              <p className="mb-6 text-slate-300">
+                {entries.length} nominees &middot; {total} votes
+              </p>
+              <div className="space-y-4">
+                {entries.map(candidate => (
+                  <CandidateProgressBar key={candidate._id} candidate={candidate}
+                    categoryVotes={total} color="from-blue-500 to-purple-500" />
+                ))}
+              </div>
+            </section>
+          )
+        })}
       </div>
     </div>
   )
@@ -193,14 +145,14 @@ export default function AdminAnalyticsPage() {
 
 function CandidateProgressBar({
   candidate,
-  maxVotes,
+  categoryVotes,
   color,
 }: {
   candidate: Candidate
-  maxVotes: number
+  categoryVotes: number
   color: string
 }) {
-  const percentage = (candidate.votes / maxVotes) * 100
+  const percentage = categoryVotes ? (candidate.votes / categoryVotes) * 100 : 0
 
   return (
     <div className="space-y-2">

@@ -1,16 +1,16 @@
 'use client'
 
+import { categories, labels, voteField, votesCast, type VoteFlags } from '@/lib/voting'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Download, CheckCircle, XCircle, Edit, Trash2, Eye } from 'lucide-react'
 import TicketPdfButton from '@/components/TicketPdfButton'
 import TicketDesign from '@/components/TicketDesign'
 
-interface TicketType {
+interface TicketType extends VoteFlags {
   _id: string
   food_credit: number
-  voted_king: boolean
-  voted_queen: boolean
   is_scanned: boolean
   disabled: boolean
   createdAt: string
@@ -226,8 +226,9 @@ export default function AdminTicketsPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gold">{Number(ticket.food_credit).toLocaleString()} MMK</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-300">
                       <div className="flex items-center gap-2">
-                        <span className={ticket.voted_king ? 'text-green-400' : 'text-slate-500'}>K</span>
-                        <span className={ticket.voted_queen ? 'text-green-400' : 'text-slate-500'}>Q</span>
+                        <span title={categories.filter(c => ticket[voteField(c)]).map(c => labels[c]).join(', ')}>
+                          {votesCast(ticket)}/{categories.length}
+                        </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
