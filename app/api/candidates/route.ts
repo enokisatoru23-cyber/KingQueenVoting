@@ -1,3 +1,4 @@
+import { categories } from '@/lib/voting'
 import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import Candidate from '@/models/Candidate'
@@ -47,6 +48,10 @@ export async function POST(request: NextRequest) {
       talents: formData.get('talents') || '',
       bio: formData.get('bio') || '',
       votes: 0
+    }
+
+    if (!categories.includes(candidateData.category)) {
+      return NextResponse.json({ error: 'Invalid category' }, { status: 400 })
     }
 
     if (photo && photo.size > 0) {
@@ -119,7 +124,18 @@ export async function PUT(request: NextRequest) {
       updateData.photo_url = result.secure_url
     }
 
-    const candidate = await Candidate.findByIdAndUpdate(id, { $set: updateData }, { new: true })
+    if (!categories.includes(updateData.category)) {
+      return NextResponse.json({ error: 'Invalid category' }, { status: 400 })
+    }
+    // A nomination with votes must stay in the category that earned them.
+    const candidate = await Candidate.findOneAndUpdate(
+      { _id: id, $or: [{ category: updateData.category }, { votes: 0 }] },
+      { $set: updateData },
+      { new: true, runValidators: true }
+    )
+    if (!candidate && await Candidate.exists({ _id: id })) {
+      return NextResponse.json({ error: 'Cannot move a nominee after voting has started for them.' }, { status: 409 })
+    }
     if (!candidate) {
       return NextResponse.json({ error: 'Candidate not found' }, { status: 404 })
     }

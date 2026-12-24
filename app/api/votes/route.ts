@@ -1,3 +1,4 @@
+import { categories, voteField } from '@/lib/voting'
 import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/db'
 import mongoose from 'mongoose'
@@ -41,43 +42,47 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const candidate = await db.collection('candidates').findOne({ _id: new mongoose.Types.ObjectId(candidateId) })
-    let ticket = null
-    
-    // First try to find ticket by ID or partial ID
-    if (mongoose.Types.ObjectId.isValid(ticketId)) {
-      ticket = await db.collection('tickets').findOne({ _id: new mongoose.Types.ObjectId(ticketId) })
+    if (!mongoose.isObjectIdOrHexString(candidateId) || !mongoose.isObjectIdOrHexString(ticketId)) {
+      return NextResponse.json({ error: 'Invalid ticket or candidate ID' }, { status: 400 })
     }
-    if (!ticket && ticketId.length === 8) {
-      const allTickets = await db.collection('tickets').find().sort({ createdAt: -1 }).toArray()
-      ticket = allTickets.find(t => String(t._id).startsWith(ticketId))
+    const nominee = new mongoose.Types.ObjectId(candidateId)
+    const ticket = new mongoose.Types.ObjectId(ticketId)
+    const session = await mongoose.startSession()
+    try {
+      const failure = await session.withTransaction(async () => {
+        const candidate = await db.collection('candidates').findOne({ _id: nominee }, { session })
+        if (!candidate || !categories.includes(candidate.category)) {
+          return 'Invalid candidate or category'
+        }
+        const category = candidate.category
+        const field = voteField(category)
+        const now = new Date()
+        // Claim one slot atomically. Missing flags on older tickets are unused votes.
+        const claim = await db.collection('tickets').updateOne(
+          { _id: ticket, disabled: { $ne: true }, [field]: { $ne: true } },
+          { $set: { [field]: true, updatedAt: now } },
+          { session }
+        )
+        if (!claim.matchedCount) {
+          const existing = await db.collection('tickets').findOne({ _id: ticket }, { session })
+          return existing?.[field] ? 'Already voted for this category' : 'Invalid or inactive ticket'
+        }
+        await db.collection('votes').insertOne({
+          candidate_id: nominee, ticket_id: ticket, category, createdAt: now, updatedAt: now,
+        }, { session })
+        await db.collection('candidates').updateOne(
+          { _id: nominee, category },
+          { $inc: { votes: 1 }, $set: { updatedAt: now } },
+          { session }
+        )
+      })
+      if (failure) {
+        const status = failure === 'Already voted for this category' ? 409 : 400
+        return NextResponse.json({ error: failure }, { status })
+      }
+    } finally {
+      await session.endSession()
     }
-
-    if (!candidate || !ticket) {
-      return NextResponse.json({ error: 'Candidate or ticket not found' }, { status: 404 })
-    }
-
-    const voteField = candidate.category === 'king' ? 'voted_king' : 'voted_queen'
-    if (ticket[voteField as keyof typeof ticket]) {
-      return NextResponse.json({ error: 'Already voted for this category' }, { status: 400 })
-    }
-
-    await db.collection('votes').insertOne({
-      candidate_id: candidateId,
-      ticket_id: ticket._id,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    })
-    
-    await db.collection('tickets').updateOne(
-      { _id: ticket._id },
-      { $set: { [voteField]: true, updatedAt: new Date() } }
-    )
-    
-    await db.collection('candidates').updateOne(
-      { _id: candidate._id },
-      { $inc: { votes: 1 }, $set: { updatedAt: new Date() } }
-    )
 
     return NextResponse.json({ message: 'Vote recorded' }, { status: 201 })
   } catch (error: any) {

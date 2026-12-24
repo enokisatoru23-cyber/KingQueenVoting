@@ -108,7 +108,7 @@ async function sendTicketEmail(email: string, ticketId: string, frontBuffer: Buf
         <h3>📋 Guide for Using Your Ticket:</h3>
         <ol>
           <li><strong>First Login:</strong> Scan the QR code on your front ticket or enter your Ticket ID at <a href="${process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3000'}">${process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3000'}</a> to activate your ticket.</li>
-          <li><strong>Voting:</strong> Once your ticket is activated, you can vote for your favorite King and Queen candidates!</li>
+          <li><strong>Voting:</strong> Once your ticket is activated, you can vote once in each of five categories: King, Queen, Best Couple, Best Popular (Male), and Best Popular (Female).</li>
           <li><strong>Food Credit:</strong> Use your ticket to purchase food from our vendors. Just show the QR code to the vendor.</li>
           <li><strong>Keep It Safe:</strong> Don't share your ticket QR code or ID with anyone else!</li>
         </ol>

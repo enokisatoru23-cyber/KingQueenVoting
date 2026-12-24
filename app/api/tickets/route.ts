@@ -42,8 +42,6 @@ export async function GET(request: NextRequest) {
         ...ticket.toObject(),
         _id: String(ticket._id),
         food_credit: Number(ticket.food_credit ?? (ticket.isVIP ? 10000 : 5000)),
-        voted_king: Boolean(ticket.voted_king ?? false),
-        voted_queen: Boolean(ticket.voted_queen ?? false),
         is_scanned: Boolean(ticket.is_scanned ?? false),
         disabled: Boolean(ticket.disabled ?? false),
         isVIP: Boolean(ticket.isVIP ?? false),
@@ -62,8 +60,6 @@ export async function GET(request: NextRequest) {
       ...ticket.toObject(),
       _id: String(ticket._id),
       food_credit: Number(ticket.food_credit ?? (ticket.isVIP ? 10000 : 5000)),
-      voted_king: Boolean(ticket.voted_king ?? false),
-      voted_queen: Boolean(ticket.voted_queen ?? false),
       is_scanned: Boolean(ticket.is_scanned ?? false),
       disabled: Boolean(ticket.disabled ?? false),
       isVIP: Boolean(ticket.isVIP ?? false),
@@ -94,8 +90,6 @@ export async function POST(request: NextRequest) {
     for (let i = 0; i < (count || 10); i++) {
       const ticket = new Ticket({
         food_credit: Number(credit || (isVIP ? 10000 : 5000)),
-        voted_king: false,
-        voted_queen: false,
         is_scanned: false,
         disabled: true,
         isVIP: Boolean(isVIP || false),
@@ -136,8 +130,6 @@ export async function POST(request: NextRequest) {
       ...ticket.toObject(),
       _id: String(ticket._id),
       food_credit: Number(ticket.food_credit ?? (ticket.isVIP ? 10000 : 5000)),
-      voted_king: Boolean(ticket.voted_king ?? false),
-      voted_queen: Boolean(ticket.voted_queen ?? false),
       is_scanned: Boolean(ticket.is_scanned ?? false),
       disabled: Boolean(ticket.disabled ?? false),
       isVIP: Boolean(ticket.isVIP ?? false),
@@ -185,7 +177,8 @@ export async function PUT(request: NextRequest) {
     
     // Now update the ticket we found
     const updateData = {
-      ...body,
+      ...(typeof body.disabled === 'boolean' && { disabled: body.disabled }),
+      ...(typeof body.is_scanned === 'boolean' && { is_scanned: body.is_scanned }),
       food_credit: body.food_credit !== undefined ? Number(body.food_credit) : ticket.food_credit
     }
     console.log('PUT tickets API: updateData:', updateData)
@@ -200,8 +193,6 @@ export async function PUT(request: NextRequest) {
       ...updatedTicket!.toObject(),
       _id: String(updatedTicket!._id),
       food_credit: Number(updatedTicket!.food_credit ?? 5000),
-      voted_king: Boolean(updatedTicket!.voted_king ?? false),
-      voted_queen: Boolean(updatedTicket!.voted_queen ?? false),
       is_scanned: Boolean(updatedTicket!.is_scanned ?? false),
       disabled: Boolean(updatedTicket!.disabled ?? false),
       isVIP: Boolean(updatedTicket!.isVIP ?? false)

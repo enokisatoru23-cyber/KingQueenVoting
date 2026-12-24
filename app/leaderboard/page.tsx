@@ -1,5 +1,8 @@
 'use client'
 
+import { type Category } from '@/lib/voting'
+
+import CategoryTabs from '@/components/CategoryTabs'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BottomNavigation from '@/components/BottomNavigation'
@@ -7,7 +10,7 @@ import { Trophy, Crown } from 'lucide-react'
 
 interface Candidate {
   _id: string
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -21,7 +24,7 @@ interface Candidate {
 export default function LeaderboardPage() {
   const router = useRouter()
   const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [activeTab, setActiveTab] = useState<'king' | 'queen'>('king')
+  const [activeTab, setActiveTab] = useState<Category>('king')
   const [loading, setLoading] = useState(true)
   const [showLiveResults, setShowLiveResults] = useState(false)
 
@@ -86,30 +89,10 @@ export default function LeaderboardPage() {
           Leaderboard
         </h1>
         
-        <div className="flex gap-2 mb-6">
-          <button
-            onClick={() => setActiveTab('king')}
-            className={`flex-1 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'king'
-                ? 'bg-gold text-royal-blue'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            King
-          </button>
-          <button
-            onClick={() => setActiveTab('queen')}
-            className={`flex-1 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'queen'
-                ? 'bg-gold text-royal-blue'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            Queen
-          </button>
-        </div>
+        <CategoryTabs active={activeTab} select={setActiveTab} />
 
         <div className="space-y-3">
+          {!filteredCandidates.length && <p className="text-slate-400">No nominees yet.</p>}
           {filteredCandidates.map((candidate, index) => (
             <div
               key={candidate._id}

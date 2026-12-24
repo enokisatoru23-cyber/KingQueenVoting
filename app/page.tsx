@@ -1,5 +1,7 @@
 'use client'
 
+import { categories, votesCast } from '@/lib/voting'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import BottomNavigation from '@/components/BottomNavigation'
@@ -82,7 +84,7 @@ export default function Home() {
           <div className="bg-slate-800 rounded-xl p-4">
             <p className="text-slate-400 text-sm">Votes Cast</p>
             <p className="text-3xl font-bold text-white">
-              {(ticket?.voted_king ? 1 : 0) + (ticket?.voted_queen ? 1 : 0)}/2
+              {votesCast(ticket)}/{categories.length}
             </p>
           </div>
         </div>

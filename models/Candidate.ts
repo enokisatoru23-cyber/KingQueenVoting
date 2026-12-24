@@ -1,7 +1,8 @@
+import { categories, type Category } from '../lib/voting'
 import mongoose, { Schema, Document } from 'mongoose'
 
 export interface ICandidate extends Document {
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -20,7 +21,7 @@ const CandidateSchema: Schema = new Schema(
     category: {
       type: String,
       required: true,
-      enum: ['king', 'queen'],
+      enum: categories,
     },
     number: { type: Number, required: true },
     name: { type: String, required: true },

@@ -1,11 +1,13 @@
 'use client'
 
+import { labels, type Category } from '@/lib/voting'
+
 import { useState } from 'react'
 import { CheckCircle2, Crown } from 'lucide-react'
 
 interface Candidate {
   _id: string
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -55,7 +57,7 @@ export default function CandidateCard({
         </div>
         <div className="absolute top-4 right-4 bg-royal-blue text-white px-3 py-1 rounded-full text-sm flex items-center gap-1">
           <Crown size={14} />
-          {candidate.category === 'king' ? 'King' : 'Queen'}
+          {labels[candidate.category]}
         </div>
       </div>
       

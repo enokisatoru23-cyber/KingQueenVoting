@@ -1,5 +1,8 @@
 'use client'
 
+import { categories, voteField, votesCast, type Category } from '@/lib/voting'
+
+import CategoryTabs from '@/components/CategoryTabs'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import CandidateCard from '@/components/CandidateCard'
@@ -7,7 +10,7 @@ import BottomNavigation from '@/components/BottomNavigation'
 
 interface Candidate {
   _id: string
-  category: 'king' | 'queen'
+  category: Category
   number: number
   name: string
   department: string
@@ -22,7 +25,7 @@ export default function ContestantsPage() {
   const router = useRouter()
   const [ticket, setTicket] = useState<any>(null)
   const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [activeTab, setActiveTab] = useState<'king' | 'queen'>('king')
+  const [activeTab, setActiveTab] = useState<Category>('king')
   const [loading, setLoading] = useState(true)
   const [votingEnableTime, setVotingEnableTime] = useState<string | null>(null)
   const [votingCloseTime, setVotingCloseTime] = useState<string | null>(null)
@@ -82,7 +85,7 @@ export default function ContestantsPage() {
       }
       
       setTicket(ticketData)
-      setCandidates(candidatesData || [])
+      setCandidates(Array.isArray(candidatesData) ? candidatesData : [])
       setVotingEnableTime(settings.voting_enable_time)
       setVotingCloseTime(settings.voting_close_time)
     } catch (e) {
@@ -105,11 +108,14 @@ export default function ContestantsPage() {
 
     if (!res.ok) {
       const errorData = await res.json()
+      if (res.status === 409) {
+        setTicket((prev: any) => ({ ...prev, [voteField(candidate.category)]: true }))
+      }
       alert(errorData.error || 'Failed to vote')
       return
     }
 
-    const updateField = candidate.category === 'king' ? 'voted_king' : 'voted_queen'
+    const updateField = voteField(candidate.category)
 
     setTicket((prev: any) => ({
       ...prev,
@@ -131,7 +137,7 @@ export default function ContestantsPage() {
   }
 
   const filteredCandidates = candidates.filter((c) => c.category === activeTab)
-  const hasVotedCategory = activeTab === 'king' ? ticket?.voted_king : ticket?.voted_queen
+  const hasVotedCategory = Boolean(ticket?.[voteField(activeTab)])
 
   const formatTime = (timeStr: string) => {
     const date = new Date(timeStr)
@@ -233,34 +239,13 @@ export default function ContestantsPage() {
           </div>
         )}
 
-        <div className="flex gap-2 mb-6">
-          <button
-            onClick={() => setActiveTab('king')}
-            className={`flex-1 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'king'
-                ? isVIP
-                  ? 'bg-gradient-to-r from-yellow-500 to-amber-600 text-amber-900'
-                  : 'bg-gold text-royal-blue'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            King Candidates
-          </button>
-          <button
-            onClick={() => setActiveTab('queen')}
-            className={`flex-1 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'queen'
-                ? isVIP
-                  ? 'bg-gradient-to-r from-yellow-500 to-amber-600 text-amber-900'
-                  : 'bg-gold text-royal-blue'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            Queen Candidates
-          </button>
-        </div>
+        <p className="mb-3 text-sm text-slate-300">
+          Votes cast {votesCast(ticket)}/{categories.length} &middot; One vote per category
+        </p>
+        <CategoryTabs active={activeTab} select={setActiveTab} ticket={ticket} />
 
         <div className="space-y-4">
+          {!filteredCandidates.length && <p className="text-slate-400">No nominees yet.</p>}
           {filteredCandidates.map((candidate) => (
             <CandidateCard
               key={candidate._id}
