@@ -4,6 +4,8 @@ export const labels = {
   best_couple: 'Best Couple',
   popular_male: 'Best Popular (Male)',
   popular_female: 'Best Popular (Female)',
+  outfit_male: 'Best Outfit (Male)',
+  outfit_female: 'Best Outfit (Female)',
 } as const
 
 export type Category = keyof typeof labels
