@@ -21,6 +21,8 @@ const TicketSchema: Schema = new Schema(
     voted_best_couple: { type: Boolean, default: false },
     voted_popular_male: { type: Boolean, default: false },
     voted_popular_female: { type: Boolean, default: false },
+    voted_outfit_male: { type: Boolean, default: false },
+    voted_outfit_female: { type: Boolean, default: false },
     is_scanned: { type: Boolean, default: false },
     disabled: { type: Boolean, default: true }, // New tickets are inactive by default
     isVIP: { type: Boolean, default: false }, // VIP ticket for teachers

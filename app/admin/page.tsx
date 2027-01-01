@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
                 >
                   <Crown className="text-gold mb-2" size={24} />
                   <span className="text-white font-medium block">Manage Candidates</span>
-                  <span className="text-slate-400 text-xs">Manage nominees in all five categories</span>
+                  <span className="text-slate-400 text-xs">Manage nominees in all {categories.length} categories</span>
                 </button>
               </div>
             </div>
